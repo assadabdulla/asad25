@@ -1,106 +1,508 @@
-<!doctype html>
-<html lang="ckb">
+<!DOCTYPE html>
+<html lang="ku">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Ramyar — Links</title>
-  <link rel="stylesheet" href="style.css" />
-  <meta name="description" content="Ramyar Kalakchi - personal link page" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator با AI - رامیار</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .title {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .url-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .url-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            min-width: 160px;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-ai::after {
+            content: "✨";
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+        }
+
+        .qrcode-section {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .qrcode-wrapper {
+            background: transparent;
+            padding: 25px;
+            border-radius: 20px;
+            display: inline-block;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        #qrcode {
+            background: transparent !important;
+            padding: 15px;
+            border-radius: 15px;
+            transition: all 0.5s ease;
+        }
+
+        #qrcode canvas {
+            border-radius: 12px;
+            transition: all 0.5s ease;
+        }
+
+        .name-display {
+            color: white;
+            font-size: 1.5em;
+            margin-top: 15px;
+            font-weight: bold;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .style-info {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1em;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .ai-loading {
+            display: none;
+            color: white;
+            margin: 15px 0;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes styleChange {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .style-change-animation {
+            animation: styleChange 0.6s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .title {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <main class="page">
-    <header class="profile-card">
-      <div class="profile-top">
-        <div class="avatar-ring">
-          <img id="profileImg" src="profile.jpg" alt="Ramyar Kalakchi" />
+    <div class="container">
+        <h1 class="title">🧭 QR Code Generator</h1>
+        <p class="subtitle">بە تایبەتمەندی AI</p>
+        
+        <div class="input-section" id="inputSection">
+            <input type="text" class="url-input" id="urlInput" placeholder="https://example.com" value="https://ramyar-kalakchi99.netlify.app/">
+            <button class="btn btn-next" onclick="generateQR()">Next ➡️</button>
         </div>
-        <h1 class="name">Ramyar Kalakchi</h1>
-        <p class="bio">بۆ هەردەستکاری پروگرامینگ تا توانم یارمەتیدە بێنم</p>
-
-        <nav class="social-row" aria-label="social links">
-          <!-- Snapchat -->
-          <a class="s-btn" href="https://www.snapchat.com/add/dr.ramo2001" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2c..."/></svg>
-            <span class="sr-only">Snapchat</span>
-          </a>
-
-          <!-- Facebook -->
-          <a class="s-btn" href="https://www.facebook.com/98ramagyan" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden><path d="M22 12..."/></svg>
-            <span class="sr-only">Facebook</span>
-          </a>
-
-          <!-- TikTok -->
-          <a class="s-btn" href="https://www.tiktok.com/@ramayar98" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2..."/></svg>
-            <span class="sr-only">TikTok</span>
-          </a>
-
-          <!-- WhatsApp -->
-          <a class="s-btn" href="https://wa.me/9647510322374" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden><path d="M20 3..."/></svg>
-            <span class="sr-only">WhatsApp</span>
-          </a>
-        </nav>
-      </div>
-    </header>
-
-    <section class="links-area">
-      <!-- Link item template -->
-      <a class="link-card" href="https://www.snapchat.com/add/dr.ramo2001" target="_blank" rel="noopener">
-        <div class="lc-left">
-          <!-- small avatar or icon -->
-          <div class="lc-icon">S</div>
+        
+        <div class="qrcode-section" id="qrcodeSection">
+            <div class="qrcode-wrapper">
+                <div id="qrcode"></div>
+            </div>
+            
+            <div class="name-display" id="nameDisplay">رامیار</div>
+            
+            <div class="style-info" id="styleInfo">دیزاینی: Classic</div>
+            
+            <div class="ai-loading" id="aiLoading">
+                <div class="spinner"></div>
+                <p>AI دروستکاری دیزاین دەکات...</p>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-ai" onclick="generateWithAI()">🎨 دیزاینی AI</button>
+                <button class="btn btn-download" onclick="downloadQR()">📥 دابەزاندن</button>
+                <button class="btn btn-print" onclick="printQR()">🖨️ پرێنت</button>
+            </div>
         </div>
-        <div class="lc-main">
-          <div class="lc-title">Snapchat</div>
-          <div class="lc-sub">dr.ramo2001</div>
-        </div>
-        <div class="lc-arrow">⟶</div>
-      </a>
+    </div>
 
-      <a class="link-card" href="https://www.tiktok.com/@ramayar98" target="_blank" rel="noopener">
-        <div class="lc-left">
-          <div class="lc-icon">🎵</div>
-        </div>
-        <div class="lc-main">
-          <div class="lc-title">TikTok</div>
-          <div class="lc-sub">@ramayar98</div>
-        </div>
-        <div class="lc-arrow">⟶</div>
-      </a>
+    <script>
+        // ڕەنگەکان و دیزاینەکان بۆ AI
+        const colorSchemes = [
+            { name: "Ocean", primary: "#667eea", secondary: "#764ba2", accent: "#f093fb" },
+            { name: "Sunset", primary: "#ff6b6b", secondary: "#ee5a24", accent: "#feca57" },
+            { name: "Forest", primary: "#1dd1a1", secondary: "#10ac84", accent: "#54a0ff" },
+            { name: "Lavender", primary: "#9b59b6", secondary: "#8e44ad", accent: "#a29bfe" },
+            { name: "Coral", primary: "#ff7979", secondary: "#eb4d4b", accent: "#f6e58d" },
+            { name: "Midnight", primary: "#2c3e50", secondary: "#34495e", accent: "#3498db" },
+            { name: "Golden", primary: "#e17055", secondary: "#fdcb6e", accent: "#ffeaa7" },
+            { name: "Berry", primary: "#6c5ce7", secondary: "#a29bfe", accent: "#fd79a8" }
+        ];
 
-      <a class="link-card" href="https://www.facebook.com/98ramagyan" target="_blank" rel="noopener">
-        <div class="lc-left">
-          <div class="lc-icon">f</div>
-        </div>
-        <div class="lc-main">
-          <div class="lc-title">Facebook</div>
-          <div class="lc-sub">98ramagyan</div>
-        </div>
-        <div class="lc-arrow">⟶</div>
-      </a>
+        const qrStyles = [
+            {
+                name: "Classic",
+                dark: "#2c3e50",
+                light: "transparent",
+                shadow: "0 15px 35px rgba(44, 62, 80, 0.4)",
+                transform: "perspective(1000px) rotateX(10deg) rotateY(-5deg)"
+            },
+            {
+                name: "Glass",
+                dark: "#e74c3c",
+                light: "transparent", 
+                shadow: "0 20px 40px rgba(231, 76, 60, 0.3), 0 0 0 2px rgba(255,255,255,0.1)",
+                transform: "perspective(800px) rotateX(5deg)"
+            },
+            {
+                name: "Neon",
+                dark: "#00cec9",
+                light: "transparent",
+                shadow: "0 0 30px rgba(0, 206, 201, 0.6), 0 0 60px rgba(0, 206, 201, 0.3)",
+                transform: "perspective(1200px) rotateY(10deg)"
+            },
+            {
+                name: "Luxury",
+                dark: "#fdcb6e", 
+                light: "transparent",
+                shadow: "0 25px 50px rgba(253, 203, 110, 0.4), 0 0 0 1px gold",
+                transform: "perspective(900px) rotateX(-8deg) rotateY(8deg)"
+            },
+            {
+                name: "Cyber",
+                dark: "#a29bfe",
+                light: "transparent",
+                shadow: "0 0 40px rgba(162, 155, 254, 0.5), 0 0 80px rgba(162, 155, 254, 0.3)",
+                transform: "perspective(1000px) rotateX(15deg) rotateY(-10deg) skew(-5deg, 2deg)"
+            },
+            {
+                name: "Minimal",
+                dark: "#2d3436",
+                light: "transparent",
+                shadow: "0 5px 15px rgba(0, 0, 0, 0.1)",
+                transform: "none"
+            }
+        ];
 
-      <a class="link-card" href="https://wa.me/9647510322374" target="_blank" rel="noopener">
-        <div class="lc-left">
-          <div class="lc-icon">✆</div>
-        </div>
-        <div class="lc-main">
-          <div class="lc-title">WhatsApp</div>
-          <div class="lc-sub">+964 751 032 2374</div>
-        </div>
-        <div class="lc-arrow">⟶</div>
-      </a>
-    </section>
+        let currentStyle = 0;
+        let currentColorScheme = 0;
+        let qrcode;
+        let currentUrl = "";
 
-    <footer class="footer-note">
-      <small>© Ramyar — link page</small>
-    </footer>
-  </main>
+        function generateQR() {
+            const urlInput = document.getElementById('urlInput').value.trim();
+            
+            if (!urlInput) {
+                alert("تکایە URL بنووسە!");
+                return;
+            }
+            
+            // پشکنینی URL
+            if (!urlInput.startsWith('http://') && !urlInput.startsWith('https://')) {
+                currentUrl = 'https://' + urlInput;
+            } else {
+                currentUrl = urlInput;
+            }
+            
+            // نیشاندانی بەشی QR Code
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('qrcodeSection').style.display = 'block';
+            
+            // دروستکردنی QR Code
+            initializeQRCode();
+        }
 
-  <!-- Inline: small accessibility helper -->
-  <style>
-    .sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
-  </style>
+        function initializeQRCode() {
+            const qrcodeElement = document.getElementById('qrcode');
+            qrcodeElement.innerHTML = '';
+            
+            qrcode = new QRCode(qrcodeElement, {
+                text: currentUrl,
+                width: 250,
+                height: 250,
+                colorDark: qrStyles[currentStyle].dark,
+                colorLight: qrStyles[currentStyle].light,
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            applyCurrentStyle();
+        }
+
+        function applyCurrentStyle() {
+            const canvas = document.querySelector('#qrcode canvas');
+            const wrapper = document.querySelector('.qrcode-wrapper');
+            const styleInfo = document.getElementById('styleInfo');
+            const root = document.documentElement;
+            
+            if (canvas) {
+                canvas.style.boxShadow = qrStyles[currentStyle].shadow;
+                canvas.style.transform = qrStyles[currentStyle].transform;
+                canvas.style.transition = 'all 0.5s ease';
+            }
+            
+            // گۆڕینی ڕەنگی سەرەکی
+            root.style.setProperty('--primary-color', colorSchemes[currentColorScheme].primary);
+            root.style.setProperty('--secondary-color', colorSchemes[currentColorScheme].secondary);
+            root.style.setProperty('--accent-color', colorSchemes[currentColorScheme].accent);
+            
+            wrapper.classList.add('style-change-animation');
+            setTimeout(() => {
+                wrapper.classList.remove('style-change-animation');
+            }, 600);
+            
+            styleInfo.textContent = `دیزاینی: ${qrStyles[currentStyle].name} | ڕەنگ: ${colorSchemes[currentColorScheme].name}`;
+        }
+
+        function generateWithAI() {
+            const aiLoading = document.getElementById('aiLoading');
+            aiLoading.style.display = 'block';
+            
+            // نیشاندانی کاریگەری AI
+            setTimeout(() => {
+                // هەڵبژاردنی شێواز و ڕەنگی هەڕەمەکی
+                currentStyle = Math.floor(Math.random() * qrStyles.length);
+                currentColorScheme = Math.floor(Math.random() * colorSchemes.length);
+                
+                // دروستکردنەوەی QR Code
+                initializeQRCode();
+                
+                // لێدانەی کاریگەری
+                document.querySelector('.container').style.animation = 'styleChange 0.8s ease';
+                setTimeout(() => {
+                    document.querySelector('.container').style.animation = '';
+                }, 800);
+                
+                aiLoading.style.display = 'none';
+            }, 1500);
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `QR-Code-${document.getElementById('nameDisplay').textContent}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+        }
+
+        function printQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const printWindow = window.open('', '_blank');
+                const name = document.getElementById('nameDisplay').textContent;
+                
+                printWindow.document.write(`
+                    <html>
+                        <head>
+                            <title>Print QR Code - ${name}</title>
+                            <style>
+                                body { 
+                                    display: flex; 
+                                    justify-content: center; 
+                                    align-items: center; 
+                                    height: 100vh; 
+                                    margin: 0; 
+                                    background: white;
+                                    flex-direction: column;
+                                }
+                                .print-container { 
+                                    text-align: center; 
+                                    padding: 40px;
+                                }
+                                .name { 
+                                    margin-top: 20px; 
+                                    font-family: Arial; 
+                                    color: #333;
+                                    font-size: 24px;
+                                    font-weight: bold;
+                                }
+                                .url { 
+                                    margin-top: 10px; 
+                                    font-family: Arial; 
+                                    color: #666;
+                                    font-size: 16px;
+                                }
+                                @media print {
+                                    body { margin: 0; }
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="print-container">
+                                <img src="${canvas.toDataURL('image/png')}" style="max-width: 400px; height: auto;">
+                                <div class="name">${name}</div>
+                                <div class="url">${currentUrl}</div>
+                            </div>
+                        </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.focus();
+                setTimeout(() => {
+                    printWindow.print();
+                    printWindow.close();
+                }, 500);
+            }
+        }
+
+        // دەستپێکردن
+        document.addEventListener('DOMContentLoaded', function() {
+            // زیادکردنی کاریگەری بۆ QR Code
+            document.getElementById('qrcode').addEventListener('click', generateWithAI);
+            
+            // زیادکردنی Enter بۆ URL Input
+            document.getElementById('urlInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateQR();
+                }
+            });
+        });
+    </script>
 </body>
 </html>
